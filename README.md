@@ -2,15 +2,18 @@
 
 A basic library for reading input with prompts and parsing.
 
-This library provides a simple way to read input from the user, optionally 
-displaying a prompt, and parsing the input into various types.
-
-This library is [part of a RFC process](https://github.com/rust-lang/rfcs/pull/3799).
+This crate implements [RFC 3799](https://github.com/rust-lang/rfcs/pull/3799).
+The macros are built on `parse_line`, a copy of the `std::io::parse_line` function
+accepted in [libs-team#970](https://github.com/rust-lang/libs-team/issues/970)
+(tracking issue [rust-lang/rust#167647](https://github.com/rust-lang/rust/issues/167647)),
+so you can use them on nightly Rust after been merged.
 
 ## Features
-- **Prompting**: Optionally print a prompt before reading input.
-- **Parsing**: Automatically parse input into types that implement `FromStr`.
-- **Error Handling**: Unified error type for I/O errors, parse errors, and EOF.
+- **`input!`**: `print!` followed by `parse_line()`.
+- **`inputln!`**: `println!` followed by `parse_line()`.
+- **`parse_line()`**: flushes stdout, reads one line from stdin, trims it and
+  parses it into any type that implements `FromStr`.
+- **`ParseLineError`**: tells I/O errors, parse errors and end of input apart.
 
 ## Usage
 
@@ -70,30 +73,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Comprehensive Error Handling
 
 ```rust
-use input_lib::{input, InputError};
-
+use input_lib::{input, ParseLineError};
 
 fn main() {
     let number: i32 = match input!("Please enter a number: ") {
         Ok(value) => value,
-        Err(e) => match e {
-            InputError::Eof => {
-                println!("End of input reached.");
-                return;
-            },
-            InputError::Parse(_) => {
-                println!("Failed to parse the input.");
-                return;
-            },
-            InputError::Io(_) => {
-                println!("An I/O error occurred.");
-                return;
-            },
-        },
+        Err(ParseLineError::Eof) => {
+            println!("End of input reached.");
+            return;
+        }
+        Err(ParseLineError::Parse(e)) => {
+            println!("Failed to parse the input: {e}");
+            return;
+        }
+        Err(ParseLineError::Io(e)) => {
+            println!("An I/O error occurred: {e}");
+            return;
+        }
     };
 
-    println!("You entered: {}", number);
+    println!("You entered: {number}");
 }
 ```
 
+### Without a prompt
 
+```rust
+let n: u32 = input_lib::parse_line()?;
+```

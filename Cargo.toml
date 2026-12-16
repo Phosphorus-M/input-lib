@@ -1,6 +1,6 @@
 [package]
 name = "input-lib"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 repository = "https://github.com/Phosphorus-M/input-lib"
 description = "A basic library for reading input with prompts and parsing."
@@ -26,6 +26,10 @@ path = "examples/comprehensive_error_handling.rs"
 [[example]]
 name = "typing-error"
 path = "examples/typing_error.rs"
+
+[[example]]
+name = "sum"
+path = "examples/sum.rs"
 
 [package.metadata.docs.rs]
 cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
